@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyDescriptionAttribute("PC Hardware Performance Monitor with In-Game Overlay")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+626a92e8f8576d88390d3c73f864b29e4f82e324")]
 [assembly: System.Reflection.AssemblyProductAttribute("Hardware Monitor")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Hardware Monitor")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
