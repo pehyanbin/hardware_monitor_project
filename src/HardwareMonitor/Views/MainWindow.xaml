@@ -1,0 +1,534 @@
+<Window x:Class="HardwareMonitor.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:tb="http://www.hardcodet.net/taskbar"
+        Title="Hardware Monitor" 
+        Height="700" Width="900"
+        MinHeight="500" MinWidth="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PrimaryBgBrush}">
+    
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+    
+    <Grid>
+        <!-- System Tray Icon -->
+        <tb:TaskbarIcon x:Name="TrayIcon"
+                        ToolTipText="Hardware Monitor"
+                        DoubleClickCommand="{Binding RestoreWindowCommand}">
+            <tb:TaskbarIcon.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Show" Click="ShowWindow_Click"/>
+                    <MenuItem Header="Toggle Overlay" Command="{Binding ToggleOverlayCommand}"/>
+                    <Separator/>
+                    <MenuItem Header="Exit" Click="Exit_Click"/>
+                </ContextMenu>
+            </tb:TaskbarIcon.ContextMenu>
+        </tb:TaskbarIcon>
+        
+        <Grid Margin="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Header -->
+            <Border Grid.Row="0" Background="{StaticResource SecondaryBgBrush}" Padding="20,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="⚡" FontSize="24" Margin="0,0,10,0" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="Hardware Monitor" 
+                                   FontSize="22" FontWeight="Bold" 
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </StackPanel>
+                    
+                    <!-- Admin Warning -->
+                    <Border Grid.Column="1" 
+                            Background="#44F44336" 
+                            CornerRadius="6" 
+                            Padding="12,6"
+                            Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚠️ Not running as Admin" 
+                                       Foreground="{StaticResource WarningBrush}" 
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,10,0"/>
+                            <Button Content="Restart as Admin" 
+                                    Command="{Binding RestartAsAdminCommand}"
+                                    Style="{StaticResource BaseButton}"
+                                    Padding="12,4"
+                                    FontSize="12"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+            
+            <!-- Main Content -->
+            <TabControl Grid.Row="1" Margin="0">
+                <TabItem Header="📊 Dashboard">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+                        <StackPanel>
+                            <!-- CPU Section -->
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="🔲 CPU"/>
+                                    <UniformGrid Columns="4" Rows="1">
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Usage" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource AccentBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F1}%">
+                                                        <Binding Path="CurrentSnapshot.CpuUsage" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Temperature" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F0}°C">
+                                                        <Binding Path="CurrentSnapshot.CpuPackageTemp" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Clock" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F0} MHz">
+                                                        <Binding Path="CurrentSnapshot.CpuClock" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Power" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F1} W">
+                                                        <Binding Path="CurrentSnapshot.CpuPower" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                            
+                            <!-- GPU Section -->
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="🎮 GPU"/>
+                                    <UniformGrid Columns="4" Rows="2">
+                                        <StackPanel Margin="0,0,16,8">
+                                            <TextBlock Text="Usage" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource AccentSecondaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F1}%">
+                                                        <Binding Path="CurrentSnapshot.GpuUsage" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,8">
+                                            <TextBlock Text="Temperature" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F0}°C">
+                                                        <Binding Path="CurrentSnapshot.GpuTemp" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,8">
+                                            <TextBlock Text="Core Clock" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F0} MHz">
+                                                        <Binding Path="CurrentSnapshot.GpuCoreClock" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,8">
+                                            <TextBlock Text="Power" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F1} W">
+                                                        <Binding Path="CurrentSnapshot.GpuPower" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="VRAM Used" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F1} GB">
+                                                        <Binding Path="CurrentSnapshot.GpuVramUsedGb" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="VRAM Total" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F1} GB">
+                                                        <Binding Path="CurrentSnapshot.GpuVramTotalGb" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Fan Speed" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F0}%">
+                                                        <Binding Path="CurrentSnapshot.GpuFanSpeed" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                            
+                            <!-- RAM & Disk Row -->
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <!-- RAM -->
+                                <Border Style="{StaticResource Card}" Grid.Column="0">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionHeader}" Text="💾 RAM"/>
+                                        <UniformGrid Columns="2">
+                                            <StackPanel>
+                                                <TextBlock Text="Used" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                                <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding StringFormat="{}{0:F1} GB">
+                                                            <Binding Path="CurrentSnapshot.RamUsedGb" FallbackValue="--"/>
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="Usage" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                                <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding StringFormat="{}{0:F1}%">
+                                                            <Binding Path="CurrentSnapshot.RamUsagePercent" FallbackValue="--"/>
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <!-- Disk -->
+                                <Border Style="{StaticResource Card}" Grid.Column="2">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionHeader}" Text="💿 Disk I/O"/>
+                                        <UniformGrid Columns="2">
+                                            <StackPanel>
+                                                <TextBlock Text="Read" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                                <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding StringFormat="{}{0:F1} MB/s">
+                                                            <Binding Path="CurrentSnapshot.DiskReadMbps" FallbackValue="--"/>
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="Write" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                                <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                    <TextBlock.Text>
+                                                        <MultiBinding StringFormat="{}{0:F1} MB/s">
+                                                            <Binding Path="CurrentSnapshot.DiskWriteMbps" FallbackValue="--"/>
+                                                        </MultiBinding>
+                                                    </TextBlock.Text>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            
+                            <!-- Network -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="🌐 Network"/>
+                                    <UniformGrid Columns="2">
+                                        <StackPanel>
+                                            <TextBlock Text="Download" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource AccentBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F2} Mbps">
+                                                        <Binding Path="CurrentSnapshot.NetworkDownloadMbps" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Upload" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}">
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0:F2} Mbps">
+                                                        <Binding Path="CurrentSnapshot.NetworkUploadMbps" FallbackValue="--"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+                
+                <TabItem Header="⚙️ Overlay Settings">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <!-- Left Column: Metrics Selection -->
+                            <StackPanel Grid.Column="0">
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionHeader}" Text="📋 Overlay Metrics"/>
+                                        <TextBlock Text="Select and order metrics to display:" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}" 
+                                                   Margin="0,0,0,12"/>
+                                        <ListBox ItemsSource="{Binding OverlayMetrics}" 
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 MaxHeight="300">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,4">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <CheckBox IsChecked="{Binding IsEnabled}" 
+                                                                  VerticalAlignment="Center"/>
+                                                        <TextBlock Grid.Column="1" 
+                                                                   Text="{Binding DisplayName}" 
+                                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="8,0"/>
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                            <Button Content="▲" 
+                                                                    Command="{Binding DataContext.MoveMetricUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Style="{StaticResource BaseButton}"
+                                                                    Padding="6,2" Margin="2,0"/>
+                                                            <Button Content="▼" 
+                                                                    Command="{Binding DataContext.MoveMetricDownCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Style="{StaticResource BaseButton}"
+                                                                    Padding="6,2"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <!-- Refresh Rate -->
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionHeader}" Text="⏱️ Refresh Rate"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <RadioButton Content="250ms" GroupName="RefreshRate" 
+                                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                                         IsChecked="{Binding Settings.RefreshRateMs, Converter={StaticResource RefreshRateConverter}, ConverterParameter=250}"
+                                                         Margin="0,0,16,0"
+                                                         Click="RefreshRate_Click" Tag="250"/>
+                                            <RadioButton Content="500ms" GroupName="RefreshRate" 
+                                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                                         IsChecked="{Binding Settings.RefreshRateMs, Converter={StaticResource RefreshRateConverter}, ConverterParameter=500}"
+                                                         Margin="0,0,16,0"
+                                                         Click="RefreshRate_Click" Tag="500"/>
+                                            <RadioButton Content="1000ms" GroupName="RefreshRate" 
+                                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                                         IsChecked="{Binding Settings.RefreshRateMs, Converter={StaticResource RefreshRateConverter}, ConverterParameter=1000}"
+                                                         Click="RefreshRate_Click" Tag="1000"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            
+                            <!-- Right Column: Appearance -->
+                            <StackPanel Grid.Column="2">
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionHeader}" Text="🎨 Appearance"/>
+                                        
+                                        <!-- Overlay Style -->
+                                        <TextBlock Text="Overlay Style:" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}" 
+                                                   Margin="0,0,0,8"/>
+                                        <ComboBox x:Name="OverlayStyleCombo" 
+                                                  SelectedIndex="1"
+                                                  SelectionChanged="OverlayStyle_Changed"
+                                                  Margin="0,0,0,16">
+                                            <ComboBoxItem Content="Single Line"/>
+                                            <ComboBoxItem Content="Multi Line"/>
+                                            <ComboBoxItem Content="Widget Blocks"/>
+                                        </ComboBox>
+                                        
+                                        <!-- Opacity -->
+                                        <TextBlock Text="Background Opacity:" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}" 
+                                                   Margin="0,0,0,8"/>
+                                        <Slider x:Name="OpacitySlider" 
+                                                Minimum="0" Maximum="1" 
+                                                Value="{Binding Settings.OverlayOpacity}"
+                                                Margin="0,0,0,16"/>
+                                        
+                                        <!-- Font Size -->
+                                        <TextBlock Text="Font Size:" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}" 
+                                                   Margin="0,0,0,8"/>
+                                        <Slider x:Name="FontSizeSlider" 
+                                                Minimum="10" Maximum="32" 
+                                                Value="{Binding Settings.FontSize}"
+                                                Margin="0,0,0,16"/>
+                                        
+                                        <!-- Scale -->
+                                        <TextBlock Text="Scale:" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}" 
+                                                   Margin="0,0,0,8"/>
+                                        <Slider x:Name="ScaleSlider" 
+                                                Minimum="0.5" Maximum="2" 
+                                                Value="{Binding Settings.OverlayScale}"
+                                                Margin="0,0,0,16"/>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <!-- Position & Monitor -->
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionHeader}" Text="📍 Position"/>
+                                        
+                                        <TextBlock Text="Monitor:" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}" 
+                                                   Margin="0,0,0,8"/>
+                                        <ComboBox ItemsSource="{Binding Monitors}"
+                                                  SelectedItem="{Binding SelectedMonitor}"
+                                                  Margin="0,0,0,16"/>
+                                        
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="16"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="X:" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBox Text="{Binding Settings.OverlayX, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Y:" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBox Text="{Binding Settings.OverlayY, UpdateSourceTrigger=PropertyChanged}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <!-- Options -->
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionHeader}" Text="⚡ Options"/>
+                                        <CheckBox Content="Click-through mode" 
+                                                  IsChecked="{Binding Settings.OverlayClickThrough}"
+                                                  Margin="0,0,0,8"/>
+                                        <CheckBox Content="Start with Windows" 
+                                                  IsChecked="{Binding Settings.StartWithWindows}"
+                                                  Margin="0,0,0,8"/>
+                                        <CheckBox Content="Start minimized" 
+                                                  IsChecked="{Binding Settings.StartMinimized}"
+                                                  Margin="0,0,0,8"/>
+                                        <CheckBox Content="Minimize to tray" 
+                                                  IsChecked="{Binding Settings.MinimizeToTray}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+                
+                <TabItem Header="🔧 Diagnostics">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+                        <StackPanel>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="📊 Provider Status"/>
+                                    <ItemsControl ItemsSource="{Binding ProviderStatus}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,4">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" 
+                                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                                    <Border Grid.Column="1" 
+                                                            CornerRadius="4" 
+                                                            Padding="8,2"
+                                                            Background="{Binding IsAvailable, Converter={StaticResource StatusColorConverter}}">
+                                                        <TextBlock Text="{Binding Status}" 
+                                                                   FontSize="12"
+                                                                   Foreground="White"/>
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                            
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="ℹ️ System Info"/>
+                                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}">
+                                        <Run Text="Running as Administrator: "/>
+                                        <Run Text="{Binding IsAdmin, Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    </TextBlock>
+                                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0">
+                                        <Run Text="Refresh Rate: "/>
+                                        <Run Text="{Binding Settings.RefreshRateMs, Mode=OneWay}" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                        <Run Text="ms"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</Window>

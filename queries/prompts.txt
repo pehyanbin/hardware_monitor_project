@@ -1,0 +1,131 @@
+Build a PC Hardware Performance Monitor + In-Game Overlay (Windows)
+You are a senior Windows desktop + systems engineer. Design and implement a Windows hardware performance monitor similar to HWiNFO + NVIDIA overlay, with a real-time adjustable always-on-top overlay suitable for gaming.
+
+1) Goal
+Create an app that:
+
+Collects CPU, GPU, RAM, VRAM, disk, network, temperatures, clocks, power, fan speeds (where available)
+Displays selected metrics in:
+a main window (dashboard + settings)
+a transparent overlay that stays always on top, adjustable (position/scale/font/colors), and can be toggled with hotkeys
+Lets the user choose which stats appear on the overlay (checkboxes + ordering)
+Updates in near real-time with low overhead (target 250–1000ms refresh)
+2) Non-goals / constraints (important)
+Do NOT use DLL injection, game hooking, or modifying other processes.
+Overlay must work as a regular topmost transparent window (click-through optional) using supported Windows APIs.
+Must be stable, low CPU usage, and handle missing sensors gracefully.
+3) Target platform / tech choices
+Build for:
+
+Windows 10/11
+Language: C# (.NET 8)
+UI: WPF (or WinUI 3 if you prefer—choose one and commit)
+Overlay rendering: WPF transparent window optimized for low overhead (or Direct2D via D2DImage if needed)
+4) Data sources (implement a layered approach)
+Implement a sensor/data provider system with fallbacks:
+
+Primary hardware sensors
+
+Use LibreHardwareMonitor (preferred) for CPU/GPU temps, clocks, fan speeds, power (when available).
+System metrics
+
+Use Windows APIs / Performance Counters / WMI where appropriate for:
+CPU usage (%)
+RAM usage (used/available)
+Disk read/write throughput
+Network up/down throughput
+GPU-specific (optional but recommended)
+
+NVIDIA: use NVML (P/Invoke) for GPU utilization, VRAM used/total, temperature, power
+AMD: if feasible, use AMD ADLX (optional)
+If a vendor API isn’t available, fall back to LibreHardwareMonitor readings.
+5) Overlay requirements
+Overlay window:
+
+Always-on-top
+Borderless, transparent background
+Optional “click-through” mode (toggleable)
+Adjustable:
+Position (drag to move + numeric X/Y)
+Scale
+Font family, size, color
+Background (none/solid/transparent with opacity)
+Line spacing
+Content:
+A list of “stat rows” like: CPU: 23% | 62°C | 4.8 GHz
+Support user reordering of rows (up/down buttons or drag/drop)
+Hotkeys:
+Toggle overlay show/hide
+Toggle click-through
+Toggle compact mode
+6) App UX requirements
+Main window tabs:
+
+Dashboard: shows all detected sensors live
+Overlay Settings:
+List of available metrics (checkbox + format string)
+Ordering
+Refresh rate slider
+Appearance controls
+Hotkey configuration
+Logging (optional): save CSV log to disk
+Persist settings to a JSON file in %AppData%\<AppName>\settings.json.
+
+7) Architecture (must implement)
+Implement clean separation:
+
+IHardwareMonitorService
+Starts/stops polling loop
+Exposes current snapshot model
+IMetricProvider plugins (CPU, RAM, GPU, Disk, Network, Sensors)
+MetricSnapshot model (timestamped)
+OverlayViewModel binds to selected metrics and formats strings
+Use async background polling with cancellation token
+Ensure thread-safe snapshot updates (e.g., immutable snapshot swap)
+8) Metrics to include (minimum)
+CPU: usage %, package temp, per-core temp (if possible), clock, power
+RAM: used GB, total GB, %
+GPU: usage %, temp, core clock, VRAM used/total
+Disk: read/write MB/s (system disk at minimum)
+Network: upload/download Mbps
+FPS (optional): If you can do it without hooking/injection; otherwise omit or mark as future work.
+9) Performance and reliability
+Target <1–2% CPU usage for the monitor at 500ms refresh on a typical gaming PC
+Debounce/limit sensor enumeration to avoid heavy overhead
+Handle exceptions and missing sensors gracefully; show “N/A”
+Provide a simple “Diagnostics” view with provider status
+10) Deliverables you must output
+A short design doc (1–2 pages) describing approach + tradeoffs
+A complete project structure (folders/files)
+Full source code for a working MVP:
+Main window (dashboard + settings)
+Overlay window (topmost transparent)
+At least CPU/RAM/GPU metrics working (with fallbacks)
+Build/run instructions (NuGet packages, any native DLLs like NVML, etc.)
+A roadmap section for future improvements (FPS, graphs, skinning, tray icon)
+11) Implementation notes (follow these)
+Use MVVM for WPF
+Use DispatcherTimer only for UI; sensor polling should be in a background task
+Use ObservableCollection for metric list; snapshots should update via property change notifications
+For click-through overlay: use Win32 extended window styles (WS_EX_TRANSPARENT, WS_EX_LAYERED) via P/Invoke
+For always-on-top: Topmost = true + ensure it doesn’t steal focus while gaming
+12) Ask clarifying questions before coding
+Before writing code, ask me:
+
+Do I want WPF or WinUI 3?
+Do I want vendor APIs (NVML/ADLX) or only LibreHardwareMonitor?
+Desired refresh rate default (250/500/1000ms)?
+Preferred overlay style: single-line, multi-line, or widget blocks?
+Then proceed to implement the MVP.
+
+
+
+
+
+1. WPF 
+2. LibreHardwareMonitor + NVML 
+3. implement all refresh rate in the software and let the user to choose which refresh rate to use. ( set the default value to 500ms ) 
+4. Implement all overlay style in the software and let the user to choose his preferred overlay style
+5. software should be able to minimize to system tray 
+6. include "start with windows" option 
+7. Support multiple monitors
